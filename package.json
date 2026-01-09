@@ -1,0 +1,41 @@
+{
+    "name": "auto-open-folder",
+    "displayName": "Auto-Open-Folder",
+    "publisher": "Traveler",
+    "description": "Automatically opens the parent folder when a file is opened without a workspace",
+    "version": "0.0.5",
+    "engines": {
+        "vscode": "^1.30.0"
+    },
+    "categories": [
+        "Other"
+    ],
+    "activationEvents": ["*"],
+    "main": "./extension.js",
+    "contributes": {
+        "configuration": {
+            "title": "Auto Open Folder",
+            "properties": {
+                "autoOpenFolder.enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Automatically open the parent folder when a file is opened without a workspace"
+                }
+            }
+        }
+    },
+    "scripts": {
+        "lint": "eslint .",
+        "pretest": "npm run lint",
+        "test": "vscode-test"
+    },
+    "devDependencies": {
+        "@types/vscode": "^1.30.0",
+        "@types/mocha": "^10.0.10",
+        "@types/node": "22.x",
+        "eslint": "^9.39.1",
+        "@vscode/test-cli": "^0.0.12",
+        "@vscode/test-electron": "^2.5.2"
+    },
+    "license": "MIT"
+}
