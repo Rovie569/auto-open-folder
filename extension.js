@@ -5,7 +5,6 @@ const PENDING_FILE_KEY = "autoOpenFolder.pendingFile";
 let handling = false;
 
 function activate(context) {
-  // Phase 2: reopen pending file after folder window opens
   const pendingFile = context.globalState.get(PENDING_FILE_KEY);
   if (pendingFile) {
     context.globalState.update(PENDING_FILE_KEY, undefined);
@@ -28,7 +27,6 @@ function activate(context) {
     const fileFolder = path.dirname(filePath);
     const workspaceFolders = vscode.workspace.workspaceFolders;
 
-    // File already belongs to workspace → do nothing
     if (workspaceFolders?.some(folder =>
       filePath.startsWith(folder.uri.fsPath + path.sep)
     )) {
@@ -37,15 +35,14 @@ function activate(context) {
 
     handling = true;
 
-    // Remember file so the new window can reopen it
+    
     await context.globalState.update(PENDING_FILE_KEY, filePath);
 
-    // Close the solo editor in this window (prevents tab clutter)
+
     await vscode.commands.executeCommand(
       "workbench.action.closeActiveEditor"
     );
 
-    // Open folder in a NEW window (never touches current workspace)
     await vscode.commands.executeCommand(
       "vscode.openFolder",
       vscode.Uri.file(fileFolder),
@@ -53,7 +50,7 @@ function activate(context) {
     );
   }
 
-  // 1️⃣ Fires for ALL file opens (regardless of editor reuse)
+  // Fires for ALL file opens (regardless of editor reuse)
   context.subscriptions.push(
     vscode.workspace.onDidOpenTextDocument(doc => {
       const editor = vscode.window.activeTextEditor;
@@ -63,14 +60,13 @@ function activate(context) {
     })
   );
 
-  // 2️⃣ Fires when editor focus changes
+  // Fires when editor focus changes
   context.subscriptions.push(
     vscode.window.onDidChangeActiveTextEditor(editor => {
       maybeOpenFolderForEditor(editor);
     })
   );
 
-  // 3️⃣ Catch startup case where editor already exists
   if (vscode.window.activeTextEditor) {
     maybeOpenFolderForEditor(vscode.window.activeTextEditor);
   }
